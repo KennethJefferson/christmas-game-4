@@ -20,3 +20,5 @@ live; none of those belong in this folder.
 
 <!-- Append settled decisions with dates. Not open questions — those stay in conversation
      until they settle. -->
+
+- 2026-12-17. North Pole Pinball uses classic scripts and Canvas for offline play. Physics runs at 600 Hz. Two chimney hits start multiball.
