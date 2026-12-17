@@ -1,0 +1,382 @@
+((G) => {
+  const table = document.querySelector("#table"),
+    c = table.getContext("2d"),
+    land = document.querySelector("#land");
+  const gold = "#ffce60",
+    red = "#f93451",
+    mint = "#49ffdd",
+    cream = "#fff4cf",
+    ink = "#06162e";
+  function resize() {
+    const d = devicePixelRatio,
+      w = innerWidth,
+      h = innerHeight;
+    land.width = w * d;
+    land.height = h * d;
+    const l = land.getContext("2d");
+    l.scale(d, d);
+    const sky = l.createLinearGradient(0, 0, 0, h);
+    ["#050e28", "#163d63", "#397889", "#092743"].forEach((v, i) =>
+      sky.addColorStop(i / 3, v),
+    );
+    l.fillStyle = sky;
+    l.fillRect(0, 0, w, h);
+    let seed = 177;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let j = 0; j < 3; j++) {
+      l.fillStyle = ["#184361", "#0c2a46", "#06182f"][j];
+      for (let x = -50; x < w + 100; x += 12) {
+        const y = h * (0.74 + j * 0.13 + 0.05 * Math.sin(x / 120)),
+          size = h * (0.04 + random() ** 3 * 0.25);
+        l.fillRect(x - 15, y, 32, h);
+        for (let k = 0; k < 5; k++) {
+          const top = y - size + k * size * 0.17,
+            r = size * (0.08 + k * 0.035);
+          l.beginPath();
+          l.moveTo(x, top);
+          l.lineTo(x - r, top + size * 0.43);
+          l.lineTo(x + r, top + size * 0.43);
+          l.fill();
+        }
+      }
+    }
+    for (let i = 0; i < (w * h) / 2300; i++) {
+      const x = random() * w,
+        y = random() * h,
+        r = random() ** 4 * 2 + 0.45;
+      l.fillStyle = "rgba(227,252,255," + (0.22 + random() * 0.72) + ")";
+      l.beginPath();
+      l.arc(x, y, r, 0, 7);
+      l.fill();
+      if (i % 19 === 0) {
+        l.fillRect(x - 5, y, 10, 1);
+        l.fillRect(x, y - 5, 1, 10);
+      }
+    }
+    table.width = table.clientWidth * d;
+    table.height = table.clientHeight * d;
+    c.setTransform(table.width / 480, 0, 0, table.height / 800, 0, 0);
+  }
+  resize();
+  addEventListener("resize", resize);
+  function box(x, y, w, h, r, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.roundRect(x, y, w, h, r);
+    c.fill();
+  }
+  function dot(x, y, r, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.fill();
+  }
+  function line(x, y, X, Y, w, color) {
+    c.strokeStyle = color;
+    c.lineWidth = w;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(X, Y);
+    c.stroke();
+  }
+  function text(str, x, y, size, color = cream) {
+    c.fillStyle = color;
+    c.font = "900 " + size + "px Trebuchet MS, sans-serif";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(str, x, y);
+  }
+  function glow(col, n = 12) {
+    c.shadowColor = col;
+    c.shadowBlur = n;
+  }
+  function star(x, y, r, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      let a = (i * Math.PI) / 5,
+        R = i % 2 ? r * 0.48 : r;
+      c.lineTo(x + Math.sin(a) * R, y - Math.cos(a) * R);
+    }
+    c.fill();
+  }
+  function orb(x, y, r, colors) {
+    const g = c.createRadialGradient(x - r * 0.34, y - r * 0.5, 0, x, y, r);
+    colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v));
+    dot(x, y, r, g);
+  }
+  function field() {
+    box(3, 4, 474, 792, 48, "#071227");
+    box(6, 7, 468, 786, 46, gold);
+    box(9, 10, 462, 780, 44, "#9d183d");
+    box(15, 16, 450, 768, 40, ink);
+    const bg = c.createLinearGradient(0, 20, 0, 780);
+    ["#142449", "#116074", "#073e51", "#112044"].forEach((v, i) =>
+      bg.addColorStop(i / 3, v),
+    );
+    box(23, 24, 434, 750, [210, 210, 24, 24], bg);
+    box(427, 205, 30, 559, 9, "#081932");
+    for (let i = 0; i < 155; i++) {
+      const x = 35 + ((i * 179) % 380),
+        y = 151 + ((i * i * 173 + i * 9) % 550);
+      if (i % 8) dot(x, y, (i % 3) * 0.47 + 0.4, "#abf7ff77");
+      else text("✦", x, y, 13, "#9ff8fd88");
+    }
+    for (const x of [34, 446]) {
+      dot(x, 37, 13, gold);
+      dot(x, 37, 11, red);
+      text("❄", x, 37, 19);
+    }
+    for (let i = 0; i < 25; i++) {
+      const a = (Math.PI * (i + 0.5)) / 25,
+        x = 240 + 198 * Math.cos(a),
+        y = 239 - 198 * Math.sin(a);
+      const col = [red, gold, mint][i % 3];
+      glow(col);
+      dot(x, y, (Math.floor(G.time * 6) + i) % 4 ? 3 : 5, col);
+      glow(ink, 0);
+    }
+    for (let i = 0; i < 4; i++) {
+      const x = 145 + 50 * i,
+        on = G.lanes[i] || G.mode === "title" || G.multi;
+      box(x - 17, 109, 34, 52, 16, on ? gold : "#356075");
+      box(x - 15, 111, 30, 48, 15, on ? "#bb203e" : ink);
+      text("XMAS"[i], x, 136, 22, on ? cream : "#94aabd");
+    }
+    if (G.mode === "ready") text("▼", 310 - 160 * G.charge, 95, 17, gold);
+    line(429, 196, 454, 196, 3, gold);
+    // Snowy fir and strings of lights
+    for (let i = 0; i < 4; i++) {
+      const y = 396 + i * 31,
+        w = 38 + i * 15;
+      for (const [offset, col] of [
+        [6, ink],
+        [0, "#96ece0"],
+        [-6, "#087567"],
+      ]) {
+        c.beginPath();
+        c.moveTo(224, y - 35 + offset);
+        c.lineTo(224 - w, y + 23 + offset);
+        c.quadraticCurveTo(224, y + 46 + offset, 224 + w, y + 23 + offset);
+        c.fillStyle = col;
+        c.fill();
+      }
+      for (let j = -2; j <= 2; j++)
+        dot(
+          224 + j * w * 0.34,
+          y + 17 - j * j * 2,
+          4,
+          [red, gold, mint][(i + j + 3) % 3],
+        );
+    }
+    glow(gold);
+    star(224, 376, 15, gold);
+    glow(ink, 0);
+    box(119, 442, 210, 44, 12, gold);
+    box(122, 445, 204, 38, 10, "#b61539");
+    text("NORTH POLE", 224, 465, 24);
+    for (const x of [69, 370]) {
+      for (let i = 0; i < 3; i++)
+        text(
+          "▲",
+          x,
+          445 - i * 24,
+          19,
+          Math.floor(G.time * 4) % 3 === i ? cream : "#28a399",
+        );
+    }
+    for (const x of [120, 328]) {
+      const s = x === 120 ? 1 : -1;
+      line(x - 25 * s, 526, x + 33 * s, 631, 9, red);
+      c.beginPath();
+      c.moveTo(x - 25 * s, 526);
+      c.lineTo(x - 25 * s, 601);
+      c.lineTo(x + 33 * s, 631);
+      c.fillStyle = "#ae183d";
+      c.fill();
+    }
+    box(32, 274, 41, 42, 3, "#aa2443");
+    for (let i = 0; i < 3; i++)
+      line(33, 285 + i * 10, 71, 285 + i * 10, 2, "#662039");
+    box(27, 268, 51, 10, 4, cream);
+    text("LOCK", 54, 256, 13, gold);
+    text("CANDY", 375, 296, 12);
+    c.save();
+    c.translate(376, 243);
+    c.rotate(G.angle + G.time * 0.5);
+    glow(gold);
+    star(0, 0, 22, gold);
+    glow(ink, 0);
+    star(0, 0, 12, cream);
+    c.restore();
+    text("SPIN", 376, 275, 11);
+    for (let i = 0; i < 5; i++) {
+      dot(152 + i * 36, 563, 14, ink);
+      text(
+        i + 1 + "×",
+        152 + i * 36,
+        564,
+        14,
+        G.mult >= i + 1 ? gold : "#56778d",
+      );
+    }
+    text(
+      G.multi ? "DOUBLE SCORE" : G.tilt ? "TILT" : "★   BONUS   ★",
+      224,
+      597,
+      15,
+      G.tilt ? red : cream,
+    );
+    for (const x of [39, 409]) text("▼", x, 662, 14, red);
+    text("DRAIN", 224, 764, 13, "#809eb2");
+    const y =
+      G.balls[0]?.x > 432 && G.mode !== "play" ? G.balls[0].y + 11 : 716;
+    for (let i = 0; i < 12; i++)
+      line(
+        434,
+        y + (i * (765 - y)) / 12,
+        450,
+        y + ((i + 1) * (765 - y)) / 12,
+        3,
+        "#aecee2",
+      );
+    line(434, y, 450, y, 7, red);
+    for (let i = 0; i < 15; i++)
+      box(435, 659 - i * 18, 14, 11, 3, i < 15 * G.charge ? gold : "#16526a");
+    for (let i = 0; i < 3; i++) text("▲", 442, 325 - i * 30, 16, mint);
+  }
+  function hardware(s) {
+    const { x, y, X, Y, r, type } = s;
+    const col =
+      s.flash || (G.multi && Math.sin(G.time * 18) > 0) ? cream : mint;
+    if (type === "pop") {
+      const color = x === 156 ? red : x === 292 ? mint : gold,
+        R = s.flash ? 27 : r;
+      box(x - 9, y - 40, 18, 16, 4, gold);
+      glow(color, 18);
+      dot(x, y, R + 2, cream);
+      glow(ink, 0);
+      dot(x, y, R, ink);
+      orb(x, y, R - 4, [cream, color, color, "#401431"]);
+      text("❄", x, y + 2, 31);
+      return;
+    }
+    if (s.down) {
+      line(x, y, X, Y, 5, ink);
+      return;
+    }
+    const striped = ["sling", "drop", "lock"].includes(type);
+    const flip = type === "flip";
+    if (type !== "arch") line(x, y + 3, X, Y + 3, r * 2 + 4, ink);
+    line(x, y, X, Y, r * 2, striped ? red : flip ? gold : "#247793");
+    if (striped) {
+      c.lineCap = "butt";
+      c.setLineDash([8, 8]);
+      line(x, y, X, Y, r * 2, cream);
+      c.setLineDash([]);
+      c.lineCap = "round";
+    } else line(x, y, X, Y, r * 2 - 5, flip ? red : col);
+    if (flip) {
+      dot(x, y, 6, cream);
+      dot(x, y, 3, ink);
+    }
+  }
+  function overlay() {
+    const title = G.mode === "title",
+      end = G.mode === "over",
+      bonus = G.mode === "bonus";
+    if (!G.paused && !title && !end && !bonus) return;
+    const h = G.paused ? 102 : end ? 342 : bonus ? 124 : 78,
+      y = title ? 535 : 397 - h / 2;
+    box(69, y, 310, h, 19, gold);
+    box(72, y + 3, 304, h - 6, 16, title ? "#ac1235" : ink);
+    text(
+      G.paused
+        ? "PAUSED"
+        : title
+          ? "★  HOLD SPACE  ★"
+          : end
+            ? "FINAL SCORE"
+            : G.tilt
+              ? "TILT"
+              : "BALL BONUS",
+      224,
+      y + 27,
+      24,
+    );
+    text(
+      G.paused
+        ? "P TO RESUME"
+        : title
+          ? "Release to launch"
+          : end
+            ? G.score
+            : G.tilt
+              ? "No bonus"
+              : G.base + " × " + G.mult + " = " + G.base * G.mult,
+      224,
+      y + 55,
+      end ? 26 : 17,
+      cream,
+    );
+    if (G.paused) return;
+    if (bonus)
+      text(
+        G.extra ? "EXTRA BALL" : G.number === 3 ? "GAME OVER" : "NEXT BALL",
+        224,
+        y + 94,
+        16,
+        gold,
+      );
+    if (end) {
+      text(G.hits + " pops   •   " + G.jackpots + " jackpots", 224, y + 88, 16);
+      text("HIGH SCORES", 224, y + 127, 18, gold);
+      G.scores.forEach((n, i) =>
+        text(i + 1 + ".     " + n, 224, y + 156 + i * 26, 17),
+      );
+      text("SPACE TO PLAY AGAIN", 224, y + 307, 18, mint);
+    }
+  }
+  G.draw = () => {
+    c.clearRect(0, 0, 480, 800);
+    c.save();
+    c.lineCap = "round";
+    if (G.shake) c.translate(Math.sin(G.time * 140) * 3, 2);
+    field();
+    G.rails.forEach(hardware);
+    for (const b of G.balls) {
+      if (!G.paused) {
+        b.trail.push([b.x, b.y]);
+        if (b.trail.length > 9) b.trail.shift();
+      }
+      if (G.multi || Math.hypot(b.vx, b.vy) > 440)
+        b.trail.forEach(([x, y], i) => dot(x, y, i, "#acfbff45"));
+      dot(b.x, b.y + 2, 10, ink);
+      orb(b.x, b.y, 9, ["white", "#c4efff", "#364b76", "#efffff"]);
+    }
+    for (const { x, y, life, color, label } of G.effects) {
+      c.globalAlpha = Math.min(1, life * 4);
+      for (let i = 0; i < 11; i++)
+        dot(
+          x + Math.cos(i * 4) * 80 * (0.75 - life),
+          y + Math.sin(i * 4) * 80 * (0.75 - life),
+          2,
+          color,
+        );
+      glow(ink, 5);
+      text(
+        label,
+        Math.max(98, Math.min(x, 350)),
+        y - 66 + life * 60,
+        19,
+        color,
+      );
+      glow(ink, 0);
+      c.globalAlpha = 1;
+    }
+    if (innerWidth / innerHeight <= 1.1)
+      text("BALL " + G.number + "    •    " + G.score, 224, 741, 18, gold);
+    overlay();
+    c.restore();
+  };
+})(window.Pole);
