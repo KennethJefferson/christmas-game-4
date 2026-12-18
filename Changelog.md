@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.0.0
+
+December 17, 2026
+
+* Added Gift Frenzy, the Krampus battle, skill shots, combo scoring and an eight-second ball saver.
+* Added a dot-matrix marquee, responsive rail lights, comet trails, sparks and fireworks.
+* Layered filtered noise over synthesized effects and added a bass line. Music speeds up during timed modes and multiball.
+
 ## v2.0.0
 
 Released December 17, 2026.
