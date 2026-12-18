@@ -1,6 +1,6 @@
 # North Pole Pinball
 
-A Christmas arcade table for one player. Aim for the chimney twice to put three balls in play. Hit it again during multiball for a 10,000 point jackpot.
+North Pole Pinball v2.0.0 has two decks. Launch into the Workshop Loft. A miss at the upper flippers drops the same ball into Snowy Village. Shoot up the glowing left ramp to return. Only the village drain costs a ball. Aim for the chimney twice to put three balls in play. Hit it again during multiball for a 10,000 point jackpot.
 
 ## How to play
 
@@ -10,8 +10,8 @@ Hold Space to aim the gold arrow over the XMAS lanes. Release to launch. Each ma
 
 | Action | Keys |
 | --- | --- |
-| Left flipper | Z, Left or A |
-| Right flipper | Slash, Right or D |
+| Left flippers | Z, Left or A |
+| Right flippers | Slash, Right or D |
 | Pull and release the plunger | Space or Down |
 | Nudge left, up or right | Left Shift, Up or Right Shift |
 | Pause or resume | P or Escape |

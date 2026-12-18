@@ -22,3 +22,4 @@ live; none of those belong in this folder.
      until they settle. -->
 
 - 2026-12-17. North Pole Pinball uses classic scripts and Canvas for offline play. Physics runs at 600 Hz. Two chimney hits start multiball.
+- 2026-12-17. Both decks share a 480 by 1500 table. The left ramp carries balls above the upper rails. The camera follows the lowest ball. Only the last ball past the village drain ends a turn.
