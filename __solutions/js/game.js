@@ -146,6 +146,7 @@ window.Pole = (() => {
     G.sound("launch");
   }
   function burst(x, y, label, color = "#ffda69") {
+    if (G.effects.length >= 16) G.effects.shift();
     G.effects.push({ x, y, label, color, life: 0.75 });
   }
   function award(n, x, y, label) {
@@ -160,7 +161,10 @@ window.Pole = (() => {
     G.notice = 1.25;
   }
   function impact(x, y, color, angle, count = 14) {
+    if (G.rings.length >= 16) G.rings.shift();
     G.rings.push({ x, y, color, life: 0.32 });
+    const overflow = G.sparks.length + count - 120;
+    if (overflow > 0) G.sparks.splice(0, overflow);
     for (let i = 0; i < count; i++) {
       const a =
         angle === undefined
@@ -471,28 +475,28 @@ window.Pole = (() => {
     arcadeHit(b);
     if ((old - 243) * (b.y - 243) < 0 && Math.abs(b.x - 376) < 30) G.spin = 1.3;
   }
+  function tickFx(dt) {
+    if (G.paused) return;
+    // Compact in spawn order so the next burst evicts the oldest sparks.
+    let live = 0;
+    for (const p of G.sparks) {
+      if ((p.life -= dt) <= 0) continue;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 1 - 2 * dt;
+      p.vy += (620 - 2 * p.vy) * dt;
+      G.sparks[live++] = p;
+    }
+    G.sparks.length = live;
+    for (const list of [G.rings, G.effects]) {
+      for (const p of list) p.life -= dt;
+      while (list[0]?.life <= 0) list.shift();
+    }
+  }
   function step() {
     if (G.paused) return;
     G.time += dt;
-    for (const list of [G.sparks, G.rings]) {
-      for (let i = list.length - 1; i >= 0; i--) {
-        const p = list[i];
-        if ((p.life -= dt) <= 0) {
-          list[i] = list.at(-1);
-          list.pop();
-          continue;
-        }
-        if (list === G.sparks) {
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.vx *= 1 - 2 * dt;
-          p.vy += (620 - 2 * p.vy) * dt;
-        }
-      }
-    }
     G.shake = Math.max(0, (G.shake || 0) - dt);
-    for (const e of G.effects) e.life -= dt;
-    if (G.effects[0]?.life <= 0) G.effects.shift();
     for (const s of rails) s.flash = Math.max(0, s.flash - dt);
     for (const f of flips) {
       const up = G.keys.has(f.side === 1 ? 0 : 1) && !G.tilt;
@@ -590,5 +594,5 @@ window.Pole = (() => {
       G.sound("bell");
     }
   }
-  return Object.assign(G, { start, launch, nudge, step });
+  return Object.assign(G, { start, launch, nudge, step, tickFx });
 })();
