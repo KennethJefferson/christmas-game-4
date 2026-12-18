@@ -111,9 +111,15 @@
     box(9, 10, 462, 1480, 44, "#9d183d");
     box(15, 16, 450, 1468, 40, ink);
     const bg = c.createLinearGradient(0, 20, 0, 1480);
-    ["#142449", "#116074", "#073e51", "#182356", "#405999", "#291b54", "#111638"].forEach((v, i) =>
-      bg.addColorStop(i / 6, v),
-    );
+    [
+      "#142449",
+      "#116074",
+      "#073e51",
+      "#182356",
+      "#405999",
+      "#291b54",
+      "#111638",
+    ].forEach((v, i) => bg.addColorStop(i / 6, v));
     box(23, 24, 434, 1450, [210, 210, 24, 24], bg);
     box(427, 205, 30, 1259, 9, "#081932");
     for (let i = 0; i < 320; i++) {
@@ -131,16 +137,27 @@
       const a = (Math.PI * (i + 0.5)) / 25,
         x = 240 + 198 * Math.cos(a),
         y = 239 - 198 * Math.sin(a);
-      const col = [red, gold, mint][i % 3];
+      const col = led(i);
       glow(col);
       dot(x, y, (Math.floor(G.time * 6) + i) % 4 ? 3 : 5, col);
       glow(ink, 0);
     }
     for (let i = 0; i < 4; i++) {
       const x = 145 + 50 * i,
-        on = G.lanes[i] || G.mode === "title" || G.multi;
+        on = i === G.skill || G.lanes[i] || G.mode === "title" || G.multi;
       box(x - 17, 109, 34, 52, 16, on ? gold : "#356075");
-      box(x - 15, 111, 30, 48, 15, on ? "#bb203e" : ink);
+      box(
+        x - 15,
+        111,
+        30,
+        48,
+        15,
+        i === G.skill && Math.sin(G.time * 10) > 0
+          ? "#e09900"
+          : on
+            ? "#bb203e"
+            : ink,
+      );
       text("XMAS"[i], x, 136, 22, on ? cream : "#94aabd");
     }
 
@@ -242,7 +259,12 @@
     village();
     c.save();
     c.translate(0, 700);
-    text("DRAIN", 224, 764, 13, "#809eb2");
+    if (G.save) {
+      glow(mint, 14 + 8 * Math.sin(G.time * 10));
+      box(167, 727, 114, 24, 12, mint);
+      glow(ink, 0);
+      text("BALL SAVE " + Math.ceil(G.save), 224, 739, 14, ink);
+    } else text("DRAIN", 224, 764, 13, "#809eb2");
     const y =
       G.balls[0]?.x > 432 && G.mode !== "play" ? G.balls[0].y - 700 + 11 : 716;
     for (let i = 0; i < 12; i++)
@@ -263,12 +285,19 @@
   function village() {
     for (const x of [39, 224, 409]) {
       for (let i = 0; i < 3; i++)
-        text("▼", x, 739 + i * 17, 14, Math.floor(G.time * 5) % 3 === i ? cream : "#6394cc");
+        text(
+          "▼",
+          x,
+          739 + i * 17,
+          14,
+          Math.floor(G.time * 5) % 3 === i ? cream : "#6394cc",
+        );
     }
     for (const x of [39, 409]) text("▼", x, 1362, 14, red);
     // Snow-covered roofs and lit windows behind the village sign.
     for (let i = 0; i < 7; i++) {
-      const x = 98 + 42 * i, y = 1148 - [0, 23, 8, 34, 13, 26, 3][i];
+      const x = 98 + 42 * i,
+        y = 1148 - [0, 23, 8, 34, 13, 26, 3][i];
       box(x - 20, y, 40, 60, 3, i % 2 ? "#833558" : "#234573");
       line(x - 21, y, x, y - 16, 6, cream);
       line(x, y - 16, x + 21, y, 6, cream);
@@ -278,9 +307,11 @@
         glow(ink, 0);
       }
     }
-    box(68, 1165, 312, 49, 22, "#a9f5ff");
-    box(71, 1168, 306, 43, 21, "#302058");
-    text("❄  SNOWY VILLAGE  ❄", 224, 1190, 21);
+    if (!G.boss) {
+      box(68, 1165, 312, 49, 22, "#a9f5ff");
+      box(71, 1168, 306, 43, 21, "#302058");
+      text("❄  SNOWY VILLAGE  ❄", 224, 1190, 21);
+    }
     text("CANDY", 375, 993, 13, gold);
     if (G.mode === "ready") {
       text("▼", G.aim(), 1239, 15, gold);
@@ -292,7 +323,13 @@
     box(30, 878, 52, 169, 22, "#083859");
     glow(mint);
     for (let i = 0; i < 4; i++)
-      text("▲", 56, 973 - 23 * i, 20, Math.floor(G.time * 6) % 4 === i ? cream : mint);
+      text(
+        "▲",
+        56,
+        973 - 23 * i,
+        20,
+        Math.floor(G.time * 6) % 4 === i ? cream : mint,
+      );
     text("UPPER", 56, 998, 13, mint);
     glow(ink, 0);
   }
@@ -301,7 +338,16 @@
     const col =
       s.flash || (G.multi && Math.sin(G.time * 18) > 0) ? cream : mint;
     if (type === "pop") {
-      const color = y > 760 ? (x === 300 ? "#ff69bd" : "#67ccff") : x === 156 ? red : x === 292 ? mint : gold,
+      const color =
+          y > 760
+            ? x === 300
+              ? "#ff69bd"
+              : "#67ccff"
+            : x === 156
+              ? red
+              : x === 292
+                ? mint
+                : gold,
         R = s.flash ? 27 : r;
       box(x - 9, y - 40, 18, 16, 4, gold);
       glow(color, 18);
@@ -331,6 +377,114 @@
       dot(x, y, 6, cream);
       dot(x, y, 3, ink);
     }
+  }
+  function led(i) {
+    const chase = i + Math.floor(G.time * 12);
+    if (G.heat > 1.6 || G.tilt)
+      return Math.sin(G.time * 8) > 0 ? red : "#a51431";
+    if (G.multi || G.frenzy || G.boss)
+      return chase % 6 === 0
+        ? cream
+        : "hsl(" + ((chase * 21) % 360) + " 100% 65%)";
+    if (G.combo > 1) return chase % 4 ? gold : cream;
+    return [red, gold, mint, gold][i % 4];
+  }
+  function arcade() {
+    for (let i = 0; i < 63; i++) {
+      const y = 244 + i * 20;
+      if (y < G.camera - 8 || y > G.camera + 808) continue;
+      for (const x of [12, 468]) {
+        const col = led(i);
+        glow(col, 10);
+        dot(x, y, 3.6 + Math.sin(i + G.time * 6), col);
+        dot(x, y, 1.3, cream);
+      }
+    }
+    glow(ink, 0);
+    for (const pair of G.gifts)
+      for (const [x, y] of pair) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(0.09 * Math.sin(G.time * 6 + x));
+        glow("#ff468a", 17);
+        box(-18, -15, 36, 32, 5, cream);
+        glow(ink, 0);
+        box(-16, -13, 32, 28, 4, "#d91650");
+        for (const side of [-1, 1]) {
+          dot(side * 7, -19, 7, gold);
+          dot(side * 7, -19, 3, red);
+        }
+        box(-19, -11, 38, 7, 2, gold);
+        box(-4, -14, 8, 29, 1, gold);
+        star(19, -18, 5 + 2 * Math.sin(G.time * 8), cream);
+        c.restore();
+      }
+    if (G.boss) {
+      const { x, y, hp, flash } = G.boss;
+      c.save();
+      c.translate(x, y);
+      glow("#57efff", 18);
+      dot(0, 0, 34, flash ? cream : mint);
+      glow(ink, 0);
+      orb(0, 0, 31, [flash ? cream : "#936cff", "#332060", ink]);
+      for (const d of [-1, 1]) {
+        c.save();
+        c.scale(d, 1);
+        c.fillStyle = "#bdffff";
+        c.beginPath();
+        c.moveTo(13, -21);
+        c.quadraticCurveTo(42, -14, 31, -50);
+        c.lineTo(23, -31);
+        c.fill();
+        line(6, -1, 21, -9, 7, red);
+        line(7, -2, 18, -8, 3, gold);
+        line(10, 12, 7, 20, 4, cream);
+        c.restore();
+      }
+      line(-12, 10, 12, 10, 4, cream);
+      box(-44, -66, 88, 14, 5, ink);
+      for (let i = 0; i < 5; i++)
+        box(-40 + i * 16, -63, 14, 8, 2, i < hp ? red : "#324468");
+      c.restore();
+    }
+  }
+  function marquee() {
+    let title = "★  NORTH POLE ARCADE  ★";
+    if (G.mode === "ready")
+      title = "SKILL SHOT   •   AIM FOR " + "XMAS"[G.skill];
+    if (G.mode === "play") {
+      const modes = [];
+      if (G.frenzy)
+        modes.push(
+          "GIFTS " + (3 - G.gifts.length) + "/3 " + Math.ceil(G.frenzy) + "s",
+        );
+      if (G.boss)
+        modes.push(
+          "KRAMPUS " + G.boss.hp + "/5 " + Math.ceil(G.boss.left) + "s",
+        );
+      title = G.tilt
+        ? "TILT"
+        : G.notice
+          ? G.banner
+          : modes.join("   ") ||
+            (G.combo > 1
+              ? "COMBO ×" + G.combo
+              : G.multi
+                ? "MULTIBALL!"
+                : G.skill >= 0
+                  ? "SKILL SHOT   •   " + "XMAS"[G.skill]
+                  : "★  " +
+                    (G.deck === "LOWER" ? "SNOWY VILLAGE" : "WORKSHOP LOFT") +
+                    "  ★");
+    }
+    box(73, 1, 334, 32, 10, "#b87139");
+    box(75, 3, 330, 28, 8, "#190d1e");
+    glow("#ff6800", 6 + 3 * Math.sin(G.time * 7));
+    text(title, 240, 17, title.length > 26 ? 15 : 18, gold);
+    glow(ink, 0);
+    c.fillStyle = "#16070c66";
+    for (let x = 78; x < 403; x += 3) c.fillRect(x, 5, 0.8, 24);
+    for (let y = 5; y < 30; y += 3) c.fillRect(78, y, 324, 0.7);
   }
   function overlay() {
     const title = G.mode === "title",
@@ -388,7 +542,22 @@
       text("SPACE TO PLAY AGAIN", 224, y + 307, 18, mint);
     }
   }
+  let lastShow = -1;
   G.draw = () => {
+    if (G.fireworks !== lastShow) {
+      lastShow = G.fireworks;
+      if (lastShow >= 0)
+        for (let i = 0; i < 6; i++) {
+          const rocket = document.createElement("div");
+          rocket.className = "firework";
+          rocket.style.left = (i % 2 ? 86 : 14) + Math.random() * 12 - 6 + "vw";
+          rocket.style.top = 14 + i * 13 + "vh";
+          rocket.style.color = [mint, gold, red][i % 3];
+          rocket.style.animationDelay = i * 0.095 + "s";
+          rocket.onanimationend = () => rocket.remove();
+          document.body.append(rocket);
+        }
+    }
     c.clearRect(0, 0, 480, 800);
     c.save();
     c.lineCap = "round";
@@ -396,15 +565,41 @@
     c.translate(0, -G.camera);
     field();
     G.rails.forEach(hardware);
+    arcade();
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    for (const p of G.rings) {
+      c.globalAlpha = p.life * 2;
+      c.strokeStyle = p.color;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(p.x, p.y, 10 + (0.32 - p.life) * 220, 0, Math.PI * 2);
+      c.stroke();
+    }
+    for (const p of G.sparks) {
+      c.globalAlpha = Math.min(1, p.life * 4);
+      glow(p.color, 6);
+      line(p.x, p.y, p.x - p.vx * 0.034, p.y - p.vy * 0.034, 2, p.color);
+    }
+    c.restore();
     for (const b of G.balls) {
       if (!G.paused) {
         b.trail.push([b.x, b.y]);
         if (b.trail.length > 9) b.trail.shift();
       }
-      if (G.multi || Math.hypot(b.vx, b.vy) > 440)
-        b.trail.forEach(([x, y], i) => dot(x, y, i, "#acfbff45"));
+      if (
+        G.combo > 1 ||
+        G.frenzy ||
+        G.boss ||
+        G.multi ||
+        Math.hypot(b.vx, b.vy) > 440
+      )
+        b.trail.forEach(([x, y], i) =>
+          dot(x, y, i, G.combo > 1 ? "#ff902988" : "#53eeff88"),
+        );
       dot(b.x, b.y + 2, 10, ink);
       orb(b.x, b.y, 9, ["white", "#c4efff", "#364b76", "#efffff"]);
+      if (Math.sin(G.time * 9) > 0.35) star(b.x - 4, b.y - 5, 5, cream);
     }
     for (const { x, y, life, color, label } of G.effects) {
       c.globalAlpha = Math.min(1, life * 4);
@@ -429,7 +624,9 @@
     c.restore();
     c.save();
     if (innerWidth / innerHeight <= 1.1)
-      text("BALL " + G.number + "    •    " + G.score, 224, 741, 18, gold);
+      text("BALL " + G.number + "    •    " + G.score, 224, 779, 18, gold);
+    if (G.shake > 0.12) box(0, 0, 480, 800, 0, "#ffffff15");
+    marquee();
     overlay();
     c.restore();
   };

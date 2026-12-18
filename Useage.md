@@ -12,6 +12,16 @@ Each arrow key flips both paddles on its side. You can also tap or click either 
 
 Tap the left or right Shift key for a sideways nudge. Up nudges straight up. Watch the nudge meter. Three quick nudges cause a tilt. The flippers and scoring stop until all active balls drain. You lose that ball's bonus.
 
+## Arcade modes in v3.0.0
+
+Match the plunger arrow to the letter on the marquee. Cross that lane first for 2,500 extra points. For eight seconds after launch or the start of multiball, the lit BALL SAVE insert sends drained balls back up the shooter lane. A rescue does not reset the clock. Tilt cancels the saver.
+
+Hit bumpers, slingshots, candy targets, the chimney or the UP ramp within 2.5 seconds of each other. The chain multiplies bumper, slingshot, candy and ramp points. The ramp starts at 400 points.
+
+Light XMAS or reach a chain of six to start Gift Frenzy. Collect three gifts in 15 seconds. Each gift appears on both decks and disappears on both when collected. They pay 1,500, 3,000 and 5,000 points in order. Collect all three for another 10,000 points.
+
+Clear the candy bank to summon Krampus in the village. Hit him five times in 30 seconds for 15,000 points. The red blocks above his horns show his remaining health. Both modes can run together. The last drain ends both.
+
 ## Scoring
 
 | Shot | Points | Rule |
@@ -23,9 +33,9 @@ Tap the left or right Shift key for a sideways nudge. Up nudges straight up. Wat
 | Star | 100 per tick | Pass through the spinner on the right. |
 | Chimney | 1,000 | The first hit lights the lock. The second starts three-ball play. |
 
-Multiball doubles shot points until only one ball remains. A chimney hit during multiball pays 10,000 points including the double.
+Multiball doubles regular shot points but leaves arcade awards fixed until only one ball remains. A chimney hit during multiball pays 10,000 points including the double.
 
-Each scoring hit except a spinner tick adds 50 to the base bonus. When the last active ball drains, the table adds the base bonus times the multiplier. The next ball starts at 1× with fresh targets and lanes.
+Each regular scoring hit except a spinner tick adds 50 to the base bonus. When the last active ball drains, the table adds the base bonus times the multiplier. The next ball starts at 1× with fresh targets and lanes.
 
 ## Between games
 
