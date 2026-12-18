@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.0.1
+
+December 17, 2026
+
+The game caches the playfield and draws light halos without blur. Spark bursts now use a fixed particle budget and update once per frame. Physics still runs at 600 Hz.
+
 ## v3.0.0
 
 December 17, 2026

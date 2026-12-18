@@ -261,12 +261,14 @@
   let last = performance.now(),
     acc = 0;
   function frame(now) {
-    acc += Math.min((now - last) / 1000, 0.05);
+    const frameDt = Math.max(0, Math.min((now - last) / 1000, 0.05));
+    acc += frameDt;
     last = now;
     while (acc >= G.dt) {
       G.step();
       acc -= G.dt;
     }
+    G.tickFx(frameDt);
     G.draw();
     display("score", String(G.score).padStart(6, "0"));
     display("best", Math.max(G.score, G.scores[0] || 0));

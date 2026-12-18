@@ -1,14 +1,16 @@
 ((G) => {
   const table = document.querySelector("#table"),
-    c = table.getContext("2d"),
+    bgCache = document.createElement("canvas"),
     land = document.querySelector("#land");
+  const screen = table.getContext("2d");
+  let c = screen;
   const gold = "#ffce60",
     red = "#f93451",
     mint = "#49ffdd",
     cream = "#fff4cf",
     ink = "#06162e";
   function resize() {
-    const d = devicePixelRatio,
+    const d = Math.min(devicePixelRatio || 1, 2),
       w = innerWidth,
       h = innerHeight;
     land.width = w * d;
@@ -56,6 +58,13 @@
     table.width = table.clientWidth * d;
     table.height = table.clientHeight * d;
     c.setTransform(table.width / 480, 0, 0, table.height / 800, 0, 0);
+    bgCache.width = 480 * d;
+    bgCache.height = 1500 * d;
+    c = bgCache.getContext("2d");
+    c.scale(bgCache.width / 480, bgCache.height / 1500);
+    c.lineCap = "round";
+    backdrop();
+    c = screen;
   }
   resize();
   addEventListener("resize", resize);
@@ -86,9 +95,19 @@
     c.textBaseline = "middle";
     c.fillText(str, x, y);
   }
-  function glow(col, n = 12) {
-    c.shadowColor = col;
-    c.shadowBlur = n;
+  function halo(x, y, r, color) {
+    c.globalAlpha = 0.12;
+    dot(x, y, r + 8, color);
+    c.globalAlpha = 0.24;
+    dot(x, y, r + 4, color);
+    c.globalAlpha = 1;
+  }
+  function haloBox(x, y, w, h, r, color, intensity = 1) {
+    c.globalAlpha = 0.12 * intensity;
+    box(x - 7, y - 7, w + 14, h + 14, r + 7, color);
+    c.globalAlpha = 0.24 * intensity;
+    box(x - 3, y - 3, w + 6, h + 6, r + 3, color);
+    c.globalAlpha = 1;
   }
   function star(x, y, r, color) {
     c.fillStyle = color;
@@ -133,34 +152,6 @@
       dot(x, 37, 11, red);
       text("❄", x, 37, 19);
     }
-    for (let i = 0; i < 25; i++) {
-      const a = (Math.PI * (i + 0.5)) / 25,
-        x = 240 + 198 * Math.cos(a),
-        y = 239 - 198 * Math.sin(a);
-      const col = led(i);
-      glow(col);
-      dot(x, y, (Math.floor(G.time * 6) + i) % 4 ? 3 : 5, col);
-      glow(ink, 0);
-    }
-    for (let i = 0; i < 4; i++) {
-      const x = 145 + 50 * i,
-        on = i === G.skill || G.lanes[i] || G.mode === "title" || G.multi;
-      box(x - 17, 109, 34, 52, 16, on ? gold : "#356075");
-      box(
-        x - 15,
-        111,
-        30,
-        48,
-        15,
-        i === G.skill && Math.sin(G.time * 10) > 0
-          ? "#e09900"
-          : on
-            ? "#bb203e"
-            : ink,
-      );
-      text("XMAS"[i], x, 136, 22, on ? cream : "#94aabd");
-    }
-
     line(429, 196, 454, 196, 3, gold);
     // Snowy fir and strings of lights
     for (let i = 0; i < 4; i++) {
@@ -186,28 +177,18 @@
           [red, gold, mint][(i + j + 3) % 3],
         );
     }
-    glow(gold);
+    halo(224, 376, 12, gold);
     star(224, 376, 15, gold);
-    glow(ink, 0);
     box(119, 442, 210, 44, 12, gold);
     box(122, 445, 204, 38, 10, "#b61539");
     text("NORTH POLE", 224, 465, 24);
-    for (const x of [69, 370]) {
-      for (let i = 0; i < 3; i++)
-        text(
-          "▲",
-          x,
-          445 - i * 24,
-          19,
-          Math.floor(G.time * 4) % 3 === i ? cream : "#28a399",
-        );
-    }
     for (const offset of [0, 700]) {
       c.save();
       c.translate(0, offset);
       slings();
       c.restore();
     }
+    scenery();
   }
   function slings() {
     for (const x of [120, 328]) {
@@ -221,20 +202,69 @@
       c.fill();
     }
   }
-  function field() {
-    backdrop();
+  function scenery() {
     box(32, 274, 41, 42, 3, "#aa2443");
     for (let i = 0; i < 3; i++)
       line(33, 285 + i * 10, 71, 285 + i * 10, 2, "#662039");
     box(27, 268, 51, 10, 4, cream);
     text("LOCK", 54, 256, 13, gold);
     text("WORKSHOP LOFT", 224, 507, 13, cream);
+    // Snow-covered roofs and lit windows behind the village sign.
+    for (let i = 0; i < 7; i++) {
+      const x = 98 + 42 * i,
+        y = 1148 - [0, 23, 8, 34, 13, 26, 3][i];
+      box(x - 20, y, 40, 60, 3, i % 2 ? "#833558" : "#234573");
+      line(x - 21, y, x, y - 16, 6, cream);
+      line(x, y - 16, x + 21, y, 6, cream);
+      for (const dx of [-9, 9]) {
+        haloBox(x + dx - 4, y + 7, 8, 12, 2, gold);
+        box(x + dx - 4, y + 7, 8, 12, 2, gold);
+      }
+    }
+  }
+  function field() {
+    for (let i = 0; i < 25; i++) {
+      const a = (Math.PI * (i + 0.5)) / 25,
+        x = 240 + 198 * Math.cos(a),
+        y = 239 - 198 * Math.sin(a);
+      const col = led(i);
+      halo(x, y, 4, col);
+      dot(x, y, (Math.floor(G.time * 6) + i) % 4 ? 3 : 5, col);
+    }
+    for (let i = 0; i < 4; i++) {
+      const x = 145 + 50 * i,
+        on = i === G.skill || G.lanes[i] || G.mode === "title" || G.multi;
+      box(x - 17, 109, 34, 52, 16, on ? gold : "#356075");
+      box(
+        x - 15,
+        111,
+        30,
+        48,
+        15,
+        i === G.skill && Math.sin(G.time * 10) > 0
+          ? "#e09900"
+          : on
+            ? "#bb203e"
+            : ink,
+      );
+      text("XMAS"[i], x, 136, 22, on ? cream : "#94aabd");
+    }
+
+    for (const x of [69, 370]) {
+      for (let i = 0; i < 3; i++)
+        text(
+          "▲",
+          x,
+          445 - i * 24,
+          19,
+          Math.floor(G.time * 4) % 3 === i ? cream : "#28a399",
+        );
+    }
     c.save();
     c.translate(376, 243);
     c.rotate(G.angle + G.time * 0.5);
-    glow(gold);
+    halo(0, 0, 17, gold);
     star(0, 0, 22, gold);
-    glow(ink, 0);
     star(0, 0, 12, cream);
     c.restore();
     text("SPIN", 376, 275, 11);
@@ -260,9 +290,8 @@
     c.save();
     c.translate(0, 700);
     if (G.save) {
-      glow(mint, 14 + 8 * Math.sin(G.time * 10));
+      haloBox(167, 727, 114, 24, 12, mint, 1 + 0.5 * Math.sin(G.time * 10));
       box(167, 727, 114, 24, 12, mint);
-      glow(ink, 0);
       text("BALL SAVE " + Math.ceil(G.save), 224, 739, 14, ink);
     } else text("DRAIN", 224, 764, 13, "#809eb2");
     const y =
@@ -294,19 +323,6 @@
         );
     }
     for (const x of [39, 409]) text("▼", x, 1362, 14, red);
-    // Snow-covered roofs and lit windows behind the village sign.
-    for (let i = 0; i < 7; i++) {
-      const x = 98 + 42 * i,
-        y = 1148 - [0, 23, 8, 34, 13, 26, 3][i];
-      box(x - 20, y, 40, 60, 3, i % 2 ? "#833558" : "#234573");
-      line(x - 21, y, x, y - 16, 6, cream);
-      line(x, y - 16, x + 21, y, 6, cream);
-      for (const dx of [-9, 9]) {
-        glow(gold, 9);
-        box(x + dx - 4, y + 7, 8, 12, 2, gold);
-        glow(ink, 0);
-      }
-    }
     if (!G.boss) {
       box(68, 1165, 312, 49, 22, "#a9f5ff");
       box(71, 1168, 306, 43, 21, "#302058");
@@ -321,7 +337,7 @@
       }
     } else text("★   " + G.mult + "× BONUS   ★", 224, 1271, 16, gold);
     box(30, 878, 52, 169, 22, "#083859");
-    glow(mint);
+    halo(56, 973 - 23 * (Math.floor(G.time * 6) % 4), 10, mint);
     for (let i = 0; i < 4; i++)
       text(
         "▲",
@@ -331,7 +347,6 @@
         Math.floor(G.time * 6) % 4 === i ? cream : mint,
       );
     text("UPPER", 56, 998, 13, mint);
-    glow(ink, 0);
   }
   function hardware(s) {
     const { x, y, X, Y, r, type } = s;
@@ -350,9 +365,8 @@
                 : gold,
         R = s.flash ? 27 : r;
       box(x - 9, y - 40, 18, 16, 4, gold);
-      glow(color, 18);
+      halo(x, y, R + 2, color);
       dot(x, y, R + 2, cream);
-      glow(ink, 0);
       dot(x, y, R, ink);
       orb(x, y, R - 4, [cream, color, color, "#401431"]);
       text(y > 760 ? "★" : "❄", x, y + 2, 31);
@@ -395,20 +409,18 @@
       if (y < G.camera - 8 || y > G.camera + 808) continue;
       for (const x of [12, 468]) {
         const col = led(i);
-        glow(col, 10);
+        halo(x, y, 4, col);
         dot(x, y, 3.6 + Math.sin(i + G.time * 6), col);
         dot(x, y, 1.3, cream);
       }
     }
-    glow(ink, 0);
     for (const pair of G.gifts)
       for (const [x, y] of pair) {
         c.save();
         c.translate(x, y);
         c.rotate(0.09 * Math.sin(G.time * 6 + x));
-        glow("#ff468a", 17);
+        haloBox(-18, -15, 36, 32, 5, "#ff468a");
         box(-18, -15, 36, 32, 5, cream);
-        glow(ink, 0);
         box(-16, -13, 32, 28, 4, "#d91650");
         for (const side of [-1, 1]) {
           dot(side * 7, -19, 7, gold);
@@ -423,9 +435,8 @@
       const { x, y, hp, flash } = G.boss;
       c.save();
       c.translate(x, y);
-      glow("#57efff", 18);
+      halo(0, 0, 34, "#57efff");
       dot(0, 0, 34, flash ? cream : mint);
-      glow(ink, 0);
       orb(0, 0, 31, [flash ? cream : "#936cff", "#332060", ink]);
       for (const d of [-1, 1]) {
         c.save();
@@ -479,9 +490,8 @@
     }
     box(73, 1, 334, 32, 10, "#b87139");
     box(75, 3, 330, 28, 8, "#190d1e");
-    glow("#ff6800", 6 + 3 * Math.sin(G.time * 7));
+    haloBox(82, 9, 316, 16, 5, "#ff6800", 1 + 0.4 * Math.sin(G.time * 7));
     text(title, 240, 17, title.length > 26 ? 15 : 18, gold);
-    glow(ink, 0);
     c.fillStyle = "#16070c66";
     for (let x = 78; x < 403; x += 3) c.fillRect(x, 5, 0.8, 24);
     for (let y = 5; y < 30; y += 3) c.fillRect(78, y, 324, 0.7);
@@ -562,6 +572,9 @@
     c.save();
     c.lineCap = "round";
     if (G.shake) c.translate(Math.sin(G.time * 140) * 3, 2);
+    const scaleY = bgCache.height / 1500;
+    c.drawImage(bgCache, 0, G.camera * scaleY, bgCache.width, 800 * scaleY,
+      0, 0, 480, 800);
     c.translate(0, -G.camera);
     field();
     G.rails.forEach(hardware);
@@ -577,9 +590,14 @@
       c.stroke();
     }
     for (const p of G.sparks) {
-      c.globalAlpha = Math.min(1, p.life * 4);
-      glow(p.color, 6);
-      line(p.x, p.y, p.x - p.vx * 0.034, p.y - p.vy * 0.034, 2, p.color);
+      if (p.y < G.camera - 40 || p.y > G.camera + 840) continue;
+      const alpha = Math.min(1, p.life * 4),
+        x = p.x - p.vx * 0.034,
+        y = p.y - p.vy * 0.034;
+      c.globalAlpha = alpha * 0.28;
+      line(p.x, p.y, x, y, 5, p.color);
+      c.globalAlpha = alpha;
+      line(p.x, p.y, x, y, 2, p.color);
     }
     c.restore();
     for (const b of G.balls) {
@@ -610,15 +628,9 @@
           2,
           color,
         );
-      glow(ink, 5);
-      text(
-        label,
-        Math.max(98, Math.min(x, 350)),
-        y - 66 + life * 60,
-        19,
-        color,
-      );
-      glow(ink, 0);
+      const tx = Math.max(98, Math.min(x, 350)), ty = y - 66 + life * 60;
+      text(label, tx, ty + 2, 19, ink);
+      text(label, tx, ty, 19, color);
       c.globalAlpha = 1;
     }
     c.restore();
