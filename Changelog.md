@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.0
+
+Released December 17, 2026.
+
+* Connected the Workshop Loft to Snowy Village with drop chutes and a return ramp.
+* Added village star bumpers and a second pair of flippers. Moved the candy bank and the drain downstairs.
+* Added a deck indicator and a camera that follows the lowest ball.
+
 ## v1.0.0
 
 Released December 17, 2026.

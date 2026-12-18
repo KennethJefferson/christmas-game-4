@@ -6,6 +6,8 @@ window.Pole = (() => {
     lanes = [],
     dt = 1 / 600;
   const G = {
+    camera: 0,
+    deck: "UPPER",
     rails,
     flips,
     pops,
@@ -33,9 +35,9 @@ window.Pole = (() => {
     rail(...last, ...next, 5, "arch");
     last = next;
   }
-  rail(458, 239, 458, 770);
-  rail(426, 205, 426, 770);
-  rail(22, 239, 22, 770);
+  rail(458, 239, 458, 1486);
+  rail(426, 205, 426, 1486);
+  rail(22, 239, 22, 1486);
 
   rail(426, 205, 352, 149, 4, "guide");
   for (let i = 0; i < 5; i++)
@@ -47,28 +49,38 @@ window.Pole = (() => {
   ])
     pops.push(rail(x, y, x, y, 31, "pop"));
   rail(27, 289, 77, 333, 7, "lock");
+  for (const [x, y] of [[168, 911], [300, 963], [204, 1068]])
+    pops.push(rail(x, y, x, y, 28, "pop"));
+  rail(89, 891, 89, 1032, 5, "ramp");
+  rail(89, 1032, 117, 1082, 5, "ramp");
   for (let i = 0; i < 3; i++)
     drops.push(
-      rail(375 + 14 * i, 308 + 36 * i, 386 + 14 * i, 336 + 36 * i, 6, "drop"),
+      rail(375 + 14 * i, 1008 + 36 * i, 386 + 14 * i, 1036 + 36 * i, 6, "drop"),
     );
-  for (const side of [1, -1]) {
-    const mirror = (x) => (side === 1 ? x : 448 - x);
-    const add = (x, y, X, Y, r, t) => rail(mirror(x), y, mirror(X), Y, r, t);
-    add(56, 548, 56, 699);
-    add(23, 480, 48, 499);
-    add(56, 638, 112, 678);
-    add(95, 526, 95, 601, 6, "rubber");
-    add(95, 601, 153, 631, 6, "rubber");
-    add(153, 631, 95, 526, 7, "sling");
-    flips.push(
-      Object.assign(add(112, 678, 112, 678, 10, "flip"), { side, angle: 0.4 }),
-    );
+  for (const offset of [0, 700]) buildFlippers(offset);
+  function buildFlippers(offset) {
+    for (const side of [1, -1]) {
+      const mirror = (x) => (side === 1 ? x : 448 - x);
+      const add = (x, y, X, Y, r, t) => rail(mirror(x), y + offset, mirror(X), Y + offset, r, t);
+      add(56, 548, 56, 699);
+      add(23, 480, 48, 499);
+      add(56, 638, 112, 678);
+      add(95, 526, 95, 601, 6, "rubber");
+      add(95, 601, 153, 631, 6, "rubber");
+      add(153, 631, 95, 526, 7, "sling");
+      flips.push(
+        Object.assign(add(112, 678, 112, 678, 10, "flip"), { side, angle: 0.4 }),
+      );
+    }
   }
-  function ball(x = 442, y = 705, vx = 0, vy = 0) {
+  function ball(x = 442, y = 1405, vx = 0, vy = 0) {
     return { x, y, vx, vy, trail: [] };
   }
   function serve() {
     Object.assign(G, {
+      camera: 700,
+      deck: "UPPER",
+      resetBank: 0,
       balls: [ball()],
       mode: "ready",
       tilt: false,
@@ -100,10 +112,12 @@ window.Pole = (() => {
   }
   start();
   G.mode = "title";
+  G.camera = 0;
+  G.aim = () => 295 - 50 * Math.min(3, Math.floor(G.charge * 4));
   function launch() {
     if (G.mode !== "ready" || G.paused) return;
-    G.balls[0].feed = 310 - 160 * G.charge;
-    G.balls[0].vy = -1120 - G.charge * 420;
+    G.balls[0].feed = G.aim();
+    G.balls[0].vy = -1500 - G.charge * 100;
     G.mode = "play";
     G.charge = 0;
     G.sound("launch");
@@ -130,7 +144,7 @@ window.Pole = (() => {
     if (G.heat >= 3) G.tilt = true;
     burst(
       224,
-      490,
+      G.camera + 490,
       G.tilt ? "TILT" : G.heat > 1.6 ? "DANGER" : "NUDGE",
       "#ff6870",
     );
@@ -158,8 +172,8 @@ window.Pole = (() => {
           if (!G.earned) {
             G.earned = true;
             G.extra++;
-            burst(224, 440, "EXTRA BALL!");
-          } else burst(224, 440, G.mult + "× BONUS");
+            burst(224, 1140, "EXTRA BALL!");
+          } else burst(224, 1140, G.mult + "× BONUS");
         }
         break;
       case "lock":
@@ -215,6 +229,18 @@ window.Pole = (() => {
     if (active && (kick || s.type === "post")) hit(s, b);
   }
   function move(b) {
+    // On the elevated return, the ball passes above the loft hardware.
+    if (b.ramp) {
+      b.y -= 1120 * dt;
+      b.x += (56 - b.x) * 12 * dt;
+      if (b.y <= 413) {
+        b.ramp = false;
+        b.vx = 640;
+        b.vy = -460;
+        burst(191, 417, "UPPER DECK!", "#49ffdd");
+      }
+      return;
+    }
     const old = b.y;
     b.vy += 780 * dt;
     const scale = Math.min(0.99994, 1600 / Math.hypot(b.vx, b.vy));
@@ -230,11 +256,28 @@ window.Pole = (() => {
     }
     // The magnetic lane selector catches the launch above the rollover bank.
     if (b.feed && b.x <= b.feed && b.y < 110) {
-      b.vx *= 0.09;
+      b.vx = 0;
       b.vy = 180;
       b.feed = 0;
     }
     for (const s of rails) collide(b, s);
+    if (b.x < 426) {
+      if (old < 760 && b.y >= 760) {
+        // Slow the fall and guide outlane drops away from the village walls.
+        b.vy = Math.min(380, b.vy);
+        b.vx = (224 - b.x) * 1.5;
+        burst(224, 828, "LOWER DECK", "#aff4ff");
+        G.sound("chute");
+      } else if (old >= 760 && b.y < 760) {
+        // The drop chute opens downwards only.
+        b.y = 760;
+        b.vy *= -0.6;
+      }
+      if (old >= 991 && b.y < 991 && b.x < 89) {
+        b.ramp = true;
+        G.sound("boost");
+      }
+    }
     if (G.tilt) return;
     if (
       (old - 135) * (b.y - 135) <= 0 &&
@@ -261,8 +304,8 @@ window.Pole = (() => {
     for (const e of G.effects) e.life -= dt;
     if (G.effects[0]?.life <= 0) G.effects.shift();
     for (const s of rails) s.flash = Math.max(0, s.flash - dt);
-    for (const [i, f] of flips.entries()) {
-      const up = G.keys.has(i) && !G.tilt;
+    for (const f of flips) {
+      const up = G.keys.has(f.side === 1 ? 0 : 1) && !G.tilt;
       const prev = f.angle;
       f.angle = Math.max(-0.49, Math.min(0.4, prev + (up ? -16 : 10) * dt));
       f.omega = (f.side * (f.angle - prev)) / dt;
@@ -289,7 +332,7 @@ window.Pole = (() => {
     }
     if (G.mode === "ready" && G.keys.has("launch")) {
       G.charge = Math.min(1, G.charge + dt);
-      G.balls[0].y = 705 + 38 * G.charge;
+      G.balls[0].y = 1405 + 38 * G.charge;
     }
     if (G.mode !== "play") return;
     G.heat = Math.max(0, G.heat - 0.32 * dt);
@@ -309,7 +352,7 @@ window.Pole = (() => {
       for (const a of G.balls.slice(i + 1)) {
         const b = G.balls[i],
           d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d >= 18 || !d) continue;
+        if (a.ramp || b.ramp || d >= 18 || !d) continue;
         const x = (a.x - b.x) / d,
           y = (a.y - b.y) / d,
           v = Math.max(0, (b.vx - a.vx) * x + (b.vy - a.vy) * y);
@@ -321,7 +364,13 @@ window.Pole = (() => {
           c.vy += sign * y * v;
         }
       }
-    G.balls = G.balls.filter((b) => b.y < 800);
+    G.balls = G.balls.filter((b) => b.y < 1500);
+    if (G.balls.length) {
+      const lowest = G.balls.reduce((a, b) => a.y > b.y ? a : b);
+      G.deck = lowest.y >= 760 && lowest.x < 426 ? "LOWER" : "UPPER";
+      const target = Math.max(0, Math.min(700, (lowest.y - 555) * 1.65));
+      G.camera += (target - G.camera) * 12 * dt;
+    }
     G.multi = G.balls.length > 1;
     if (!G.balls.length) {
       G.mode = "bonus";

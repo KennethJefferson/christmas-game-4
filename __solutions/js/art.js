@@ -105,20 +105,20 @@
     colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v));
     dot(x, y, r, g);
   }
-  function field() {
-    box(3, 4, 474, 792, 48, "#071227");
-    box(6, 7, 468, 786, 46, gold);
-    box(9, 10, 462, 780, 44, "#9d183d");
-    box(15, 16, 450, 768, 40, ink);
-    const bg = c.createLinearGradient(0, 20, 0, 780);
-    ["#142449", "#116074", "#073e51", "#112044"].forEach((v, i) =>
-      bg.addColorStop(i / 3, v),
+  function backdrop() {
+    box(3, 4, 474, 1492, 48, "#071227");
+    box(6, 7, 468, 1486, 46, gold);
+    box(9, 10, 462, 1480, 44, "#9d183d");
+    box(15, 16, 450, 1468, 40, ink);
+    const bg = c.createLinearGradient(0, 20, 0, 1480);
+    ["#142449", "#116074", "#073e51", "#182356", "#405999", "#291b54", "#111638"].forEach((v, i) =>
+      bg.addColorStop(i / 6, v),
     );
-    box(23, 24, 434, 750, [210, 210, 24, 24], bg);
-    box(427, 205, 30, 559, 9, "#081932");
-    for (let i = 0; i < 155; i++) {
+    box(23, 24, 434, 1450, [210, 210, 24, 24], bg);
+    box(427, 205, 30, 1259, 9, "#081932");
+    for (let i = 0; i < 320; i++) {
       const x = 35 + ((i * 179) % 380),
-        y = 151 + ((i * i * 173 + i * 9) % 550);
+        y = 151 + ((i * i * 173 + i * 9) % 1250);
       if (i % 8) dot(x, y, (i % 3) * 0.47 + 0.4, "#abf7ff77");
       else text("✦", x, y, 13, "#9ff8fd88");
     }
@@ -143,7 +143,7 @@
       box(x - 15, 111, 30, 48, 15, on ? "#bb203e" : ink);
       text("XMAS"[i], x, 136, 22, on ? cream : "#94aabd");
     }
-    if (G.mode === "ready") text("▼", 310 - 160 * G.charge, 95, 17, gold);
+
     line(429, 196, 454, 196, 3, gold);
     // Snowy fir and strings of lights
     for (let i = 0; i < 4; i++) {
@@ -185,6 +185,14 @@
           Math.floor(G.time * 4) % 3 === i ? cream : "#28a399",
         );
     }
+    for (const offset of [0, 700]) {
+      c.save();
+      c.translate(0, offset);
+      slings();
+      c.restore();
+    }
+  }
+  function slings() {
     for (const x of [120, 328]) {
       const s = x === 120 ? 1 : -1;
       line(x - 25 * s, 526, x + 33 * s, 631, 9, red);
@@ -195,12 +203,15 @@
       c.fillStyle = "#ae183d";
       c.fill();
     }
+  }
+  function field() {
+    backdrop();
     box(32, 274, 41, 42, 3, "#aa2443");
     for (let i = 0; i < 3; i++)
       line(33, 285 + i * 10, 71, 285 + i * 10, 2, "#662039");
     box(27, 268, 51, 10, 4, cream);
     text("LOCK", 54, 256, 13, gold);
-    text("CANDY", 375, 296, 12);
+    text("WORKSHOP LOFT", 224, 507, 13, cream);
     c.save();
     c.translate(376, 243);
     c.rotate(G.angle + G.time * 0.5);
@@ -228,9 +239,12 @@
       G.tilt ? red : cream,
     );
     for (const x of [39, 409]) text("▼", x, 662, 14, red);
+    village();
+    c.save();
+    c.translate(0, 700);
     text("DRAIN", 224, 764, 13, "#809eb2");
     const y =
-      G.balls[0]?.x > 432 && G.mode !== "play" ? G.balls[0].y + 11 : 716;
+      G.balls[0]?.x > 432 && G.mode !== "play" ? G.balls[0].y - 700 + 11 : 716;
     for (let i = 0; i < 12; i++)
       line(
         434,
@@ -244,13 +258,50 @@
     for (let i = 0; i < 15; i++)
       box(435, 659 - i * 18, 14, 11, 3, i < 15 * G.charge ? gold : "#16526a");
     for (let i = 0; i < 3; i++) text("▲", 442, 325 - i * 30, 16, mint);
+    c.restore();
+  }
+  function village() {
+    for (const x of [39, 224, 409]) {
+      for (let i = 0; i < 3; i++)
+        text("▼", x, 739 + i * 17, 14, Math.floor(G.time * 5) % 3 === i ? cream : "#6394cc");
+    }
+    for (const x of [39, 409]) text("▼", x, 1362, 14, red);
+    // Snow-covered roofs and lit windows behind the village sign.
+    for (let i = 0; i < 7; i++) {
+      const x = 98 + 42 * i, y = 1148 - [0, 23, 8, 34, 13, 26, 3][i];
+      box(x - 20, y, 40, 60, 3, i % 2 ? "#833558" : "#234573");
+      line(x - 21, y, x, y - 16, 6, cream);
+      line(x, y - 16, x + 21, y, 6, cream);
+      for (const dx of [-9, 9]) {
+        glow(gold, 9);
+        box(x + dx - 4, y + 7, 8, 12, 2, gold);
+        glow(ink, 0);
+      }
+    }
+    box(68, 1165, 312, 49, 22, "#a9f5ff");
+    box(71, 1168, 306, 43, 21, "#302058");
+    text("❄  SNOWY VILLAGE  ❄", 224, 1190, 21);
+    text("CANDY", 375, 993, 13, gold);
+    if (G.mode === "ready") {
+      text("▼", G.aim(), 1239, 15, gold);
+      for (let i = 0; i < 4; i++) {
+        const x = 145 + 50 * i;
+        text("XMAS"[i], x, 1266, 21, G.aim() === x ? gold : cream);
+      }
+    } else text("★   " + G.mult + "× BONUS   ★", 224, 1271, 16, gold);
+    box(30, 878, 52, 169, 22, "#083859");
+    glow(mint);
+    for (let i = 0; i < 4; i++)
+      text("▲", 56, 973 - 23 * i, 20, Math.floor(G.time * 6) % 4 === i ? cream : mint);
+    text("UPPER", 56, 998, 13, mint);
+    glow(ink, 0);
   }
   function hardware(s) {
     const { x, y, X, Y, r, type } = s;
     const col =
       s.flash || (G.multi && Math.sin(G.time * 18) > 0) ? cream : mint;
     if (type === "pop") {
-      const color = x === 156 ? red : x === 292 ? mint : gold,
+      const color = y > 760 ? (x === 300 ? "#ff69bd" : "#67ccff") : x === 156 ? red : x === 292 ? mint : gold,
         R = s.flash ? 27 : r;
       box(x - 9, y - 40, 18, 16, 4, gold);
       glow(color, 18);
@@ -258,7 +309,7 @@
       glow(ink, 0);
       dot(x, y, R, ink);
       orb(x, y, R - 4, [cream, color, color, "#401431"]);
-      text("❄", x, y + 2, 31);
+      text(y > 760 ? "★" : "❄", x, y + 2, 31);
       return;
     }
     if (s.down) {
@@ -342,6 +393,7 @@
     c.save();
     c.lineCap = "round";
     if (G.shake) c.translate(Math.sin(G.time * 140) * 3, 2);
+    c.translate(0, -G.camera);
     field();
     G.rails.forEach(hardware);
     for (const b of G.balls) {
@@ -374,6 +426,8 @@
       glow(ink, 0);
       c.globalAlpha = 1;
     }
+    c.restore();
+    c.save();
     if (innerWidth / innerHeight <= 1.1)
       text("BALL " + G.number + "    •    " + G.score, 224, 741, 18, gold);
     overlay();

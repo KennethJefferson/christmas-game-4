@@ -27,6 +27,13 @@
   G.sound = (name) => {
     if (!sound) return;
     switch (name) {
+      case "boost":
+        tone(300, 0.45, "triangle", 0, 1500);
+        tone(1175, 0.35, "sine", 0.4);
+        break;
+      case "chute":
+        tone(740, 0.28, "sine", 0, 330);
+        break;
       case "flip":
         tone(320, 0.085, "triangle", 0, 48);
         tone(1200, 0.025);
@@ -188,6 +195,7 @@
     display("score", String(G.score).padStart(6, "0"));
     display("best", Math.max(G.score, G.scores[0] || 0));
     display("ball", G.number + " / 3" + (G.extra ? " +1" : ""));
+    display("deck", G.deck);
     display("bonus", G.base + " × " + G.mult);
     display("lock", G.multi ? "2× LIVE" : G.locks + " / 2");
     display("warning", G.tilt ? "TILT" : G.heat > 1.6 ? "DANGER" : "Nudge");
