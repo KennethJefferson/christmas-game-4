@@ -4,7 +4,9 @@ North Pole Pinball v2.0.0 has two decks. Launch into the Workshop Loft. A miss a
 
 ## How to play
 
-Open `__solutions/index.html` directly in a modern desktop browser. No server required. Keep the css and js folders beside the page. The game needs no network connection, installation or build.
+Play online via GitHub Pages: https://kennethjefferson.github.io/christmas-game-4/
+
+Or open `__solutions/index.html` directly in a modern desktop browser. No server required. Keep the css and js folders beside the page. The game needs no network connection, installation or build.
 
 Hold Space to aim the gold arrow over the XMAS lanes. Release to launch. Each match starts with three balls. The first complete candy bank earns an extra ball.
 
