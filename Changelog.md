@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.0.2
+
+December 17, 2026
+
+Hits now show floating scores without sparks or shockwaves. The marquee and fanfare announce celebrations without full-screen fireworks. Cabinet lights use a single bulb and a white highlight. Flipper hits no longer add a second noise effect.
+
 ## v3.0.1
 
 December 17, 2026

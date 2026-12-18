@@ -153,7 +153,7 @@
       text("❄", x, 37, 19);
     }
     line(429, 196, 454, 196, 3, gold);
-    // Snowy fir and strings of lights
+    // Snowy fir and lights
     for (let i = 0; i < 4; i++) {
       const y = 396 + i * 31,
         w = 38 + i * 15;
@@ -228,8 +228,8 @@
         x = 240 + 198 * Math.cos(a),
         y = 239 - 198 * Math.sin(a);
       const col = led(i);
-      halo(x, y, 4, col);
       dot(x, y, (Math.floor(G.time * 6) + i) % 4 ? 3 : 5, col);
+      dot(x, y, 1.3, "white");
     }
     for (let i = 0; i < 4; i++) {
       const x = 145 + 50 * i,
@@ -409,9 +409,8 @@
       if (y < G.camera - 8 || y > G.camera + 808) continue;
       for (const x of [12, 468]) {
         const col = led(i);
-        halo(x, y, 4, col);
         dot(x, y, 3.6 + Math.sin(i + G.time * 6), col);
-        dot(x, y, 1.3, cream);
+        dot(x, y, 1.3, "white");
       }
     }
     for (const pair of G.gifts)
@@ -552,22 +551,7 @@
       text("SPACE TO PLAY AGAIN", 224, y + 307, 18, mint);
     }
   }
-  let lastShow = -1;
   G.draw = () => {
-    if (G.fireworks !== lastShow) {
-      lastShow = G.fireworks;
-      if (lastShow >= 0)
-        for (let i = 0; i < 6; i++) {
-          const rocket = document.createElement("div");
-          rocket.className = "firework";
-          rocket.style.left = (i % 2 ? 86 : 14) + Math.random() * 12 - 6 + "vw";
-          rocket.style.top = 14 + i * 13 + "vh";
-          rocket.style.color = [mint, gold, red][i % 3];
-          rocket.style.animationDelay = i * 0.095 + "s";
-          rocket.onanimationend = () => rocket.remove();
-          document.body.append(rocket);
-        }
-    }
     c.clearRect(0, 0, 480, 800);
     c.save();
     c.lineCap = "round";
@@ -579,27 +563,6 @@
     field();
     G.rails.forEach(hardware);
     arcade();
-    c.save();
-    c.globalCompositeOperation = "lighter";
-    for (const p of G.rings) {
-      c.globalAlpha = p.life * 2;
-      c.strokeStyle = p.color;
-      c.lineWidth = 2;
-      c.beginPath();
-      c.arc(p.x, p.y, 10 + (0.32 - p.life) * 220, 0, Math.PI * 2);
-      c.stroke();
-    }
-    for (const p of G.sparks) {
-      if (p.y < G.camera - 40 || p.y > G.camera + 840) continue;
-      const alpha = Math.min(1, p.life * 4),
-        x = p.x - p.vx * 0.034,
-        y = p.y - p.vy * 0.034;
-      c.globalAlpha = alpha * 0.28;
-      line(p.x, p.y, x, y, 5, p.color);
-      c.globalAlpha = alpha;
-      line(p.x, p.y, x, y, 2, p.color);
-    }
-    c.restore();
     for (const b of G.balls) {
       if (!G.paused) {
         b.trail.push([b.x, b.y]);
@@ -621,13 +584,6 @@
     }
     for (const { x, y, life, color, label } of G.effects) {
       c.globalAlpha = Math.min(1, life * 4);
-      for (let i = 0; i < 11; i++)
-        dot(
-          x + Math.cos(i * 4) * 80 * (0.75 - life),
-          y + Math.sin(i * 4) * 80 * (0.75 - life),
-          2,
-          color,
-        );
       const tx = Math.max(98, Math.min(x, 350)), ty = y - 66 + life * 60;
       text(label, tx, ty + 2, 19, ink);
       text(label, tx, ty, 19, color);

@@ -25,3 +25,4 @@ live; none of those belong in this folder.
 - 2026-12-17. Both decks share a 480 by 1500 table. The left ramp carries balls above the upper rails. The camera follows the lowest ball. Only the last ball past the village drain ends a turn.
 - 2026-12-17. Version 3 pairs each gift across both decks. Krampus patrols the village for 30 seconds. Mode clocks use the fixed physics step and freeze on pause.
 - 2026-12-17. Version 3.0.1 caches static table art on resize and caps canvas pixel density at 2. Each animation frame updates up to 120 sparks, 16 rings and 16 labels. Gameplay stays on the fixed physics clock.
+- 2026-12-17. Version 3.0.2 removes hit particles, shockwaves and celebration overlays. Keep floating scores, marquee messages, fanfare and chasing LEDs.

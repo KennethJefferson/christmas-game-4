@@ -61,14 +61,10 @@
         noise(1800, 0.16);
         for (const f of [148, 413, 985]) tone(f, 0.4, "triangle");
         break;
-      case "firework":
+      case "fanfare":
         noise(320, 0.75, 0, 60);
         tone(115, 0.6, "sine", 0, 32);
         for (let i = 0; i < 8; i++) noise(6200, 0.06, 0.12 + i * 0.045);
-        break;
-      case "spark":
-        noise(5400, 0.13);
-        noise(7200, 0.08, 0.07);
         break;
       case "combo":
         tone(390 * 2 ** (Math.min(24, G.combo) / 8), 0.34);

@@ -165,18 +165,3 @@ button:hover {
 .guide i {
   margin-left: -1.45em;
 }
-
-.firework {
-  position: fixed;
-  z-index: -1;
-  pointer-events: none;
-  width: 18vw;
-  aspect-ratio: 1;
-  background: repeating-conic-gradient(currentColor 0deg 1deg, transparent 2deg 15deg);
-  mask: radial-gradient(transparent 40%, black 57%, transparent 68%);
-  animation: bloom 1s ease-out both;
-}
-@keyframes bloom {
-  from { transform: translate(-50%, -50%) scale(0.05); }
-  to { transform: translate(-50%, -35%) scale(1.5); opacity: 0; }
-}

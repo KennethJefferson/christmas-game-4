@@ -87,7 +87,6 @@ window.Pole = (() => {
   function serve() {
     Object.assign(G, {
       camera: 700,
-      fireworks: -1,
       skill: Math.floor(Math.random() * 4),
       save: 0,
       combo: 0,
@@ -95,8 +94,6 @@ window.Pole = (() => {
       frenzy: 0,
       gifts: [],
       boss: null,
-      sparks: [],
-      rings: [],
       banner: "",
       notice: 0,
       shake: 0,
@@ -160,41 +157,10 @@ window.Pole = (() => {
     G.banner = label;
     G.notice = 1.25;
   }
-  function impact(x, y, color, angle, count = 14) {
-    if (G.rings.length >= 16) G.rings.shift();
-    G.rings.push({ x, y, color, life: 0.32 });
-    const overflow = G.sparks.length + count - 120;
-    if (overflow > 0) G.sparks.splice(0, overflow);
-    for (let i = 0; i < count; i++) {
-      const a =
-        angle === undefined
-          ? (i * 2 * Math.PI) / count
-          : angle + (Math.random() - 0.5) * 2.7;
-      const speed = 110 + Math.random() * 330;
-      G.sparks.push({
-        x,
-        y,
-        color,
-        vx: Math.cos(a) * speed,
-        vy: Math.sin(a) * speed - 50,
-        life: 0.24 + Math.random() * 0.38,
-      });
-    }
-  }
   function celebrate(label) {
     announce(label);
     G.shake = 0.24;
-    G.fireworks = G.time;
-    G.sound("firework");
-    ["#ff487c", "#67fff5", "#ffdb54"].forEach((color, i) =>
-      impact(
-        82 + i * 150,
-        G.camera + 165 + Math.random() * 300,
-        color,
-        undefined,
-        36,
-      ),
-    );
+    G.sound("fanfare");
   }
   function frenzy() {
     if (G.frenzy) return;
@@ -237,9 +203,8 @@ window.Pole = (() => {
         G.gifts.splice(i, 1);
         G.score += points;
         burst(b.x, b.y, "+" + points);
-        impact(b.x, b.y, "#ff699c", undefined, 32);
         G.sound("gift");
-        G.sound("firework");
+        G.sound("fanfare");
         if (!G.gifts.length) {
           G.frenzy = 0;
           G.score += 10000;
@@ -277,12 +242,6 @@ window.Pole = (() => {
     if (G.tilt) return;
     if (s.type === "post") return;
     G.shake = Math.max(G.shake, 0.075);
-    impact(
-      b.x,
-      b.y,
-      s.type === "boss" ? "#95ecff" : "#ffcd54",
-      Math.atan2(b.vy, b.vx),
-    );
     if (["pop", "drop", "sling", "lock"].includes(s.type)) chain();
     switch (s.type) {
       case "boss":
@@ -389,8 +348,6 @@ window.Pole = (() => {
     b.vy += ny * impulse;
     if (active && s.type === "flip" && surface > 350) {
       s.flash = 0.1;
-      impact(b.x, b.y, "#6efaff", Math.atan2(b.vy, b.vx));
-      G.sound("spark");
     }
     if (active && (kick || s.type === "post")) hit(s, b);
   }
@@ -443,7 +400,6 @@ window.Pole = (() => {
         b.ramp = true;
         chain();
         if (!G.tilt) award(400 * G.combo, b.x, b.y);
-        impact(b.x, b.y, "#49ffdd", -Math.PI / 2, 30);
         G.sound("boost");
       }
     }
@@ -458,7 +414,6 @@ window.Pole = (() => {
       if (i === G.skill) {
         G.score += 2500;
         announce("SKILL SHOT! +2,500");
-        impact(b.x, b.y, "#ffdc45");
         G.sound("skill");
       }
       G.skill = -1;
@@ -477,21 +432,8 @@ window.Pole = (() => {
   }
   function tickFx(dt) {
     if (G.paused) return;
-    // Compact in spawn order so the next burst evicts the oldest sparks.
-    let live = 0;
-    for (const p of G.sparks) {
-      if ((p.life -= dt) <= 0) continue;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vx *= 1 - 2 * dt;
-      p.vy += (620 - 2 * p.vy) * dt;
-      G.sparks[live++] = p;
-    }
-    G.sparks.length = live;
-    for (const list of [G.rings, G.effects]) {
-      for (const p of list) p.life -= dt;
-      while (list[0]?.life <= 0) list.shift();
-    }
+    for (const effect of G.effects) effect.life -= dt;
+    while (G.effects[0]?.life <= 0) G.effects.shift();
   }
   function step() {
     if (G.paused) return;
@@ -571,7 +513,6 @@ window.Pole = (() => {
     if (G.save)
       for (const b of G.balls)
         if (b.y >= 1500) {
-          impact(b.x, 1440, "#49ffdd", -Math.PI / 2, 32);
           Object.assign(b, ball(442, 1405, 0, -1580), { feed: G.aim() });
           G.sound("save");
           announce("BALL SAVED!");
